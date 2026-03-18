@@ -22,6 +22,7 @@ const arcjetMiddleware = async (req, res, next) => {
     }
     catch(error){
         console.log(`Arcject Middleware Error: ${error}`);
+        next(error);
     }
 }
 

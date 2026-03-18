@@ -10,21 +10,19 @@ const authorize = async (req, res, next) => {
 
         // get the token
         if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')){
-            token = req.headers.authorization.split('')[1];
+            token = req.headers.authorization.split(' ')[1];
         }
-
         // if we dont get token
         if (!token){
-            res.status(401).json({ message: 'Unauthorized'});
+            res.status(401).json({ message: 'Unauthorized by token'});
         }
-
         // decode the token
         const decoded = jwt.verify(token, JWT_SECRET);
-
-        const user = await User.findById(decoded.id);
+        const user = await User.findById(decoded.userId); // matchs with what is signed
+        console.log(user);
 
         if (!user){
-            res.status(401).json({ message: 'Unauthorized'});
+            res.status(401).json({ message: 'Unauthorized by user'});
         }
 
         req.user = user;

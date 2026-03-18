@@ -30,7 +30,7 @@ const subscriptionSchema = new mongoose.Schema({
     category: {
         type: String,
         enum: ['sports', 'news', 'entertainment', 'lifestyle', 'technology', 'finance', 'politics', 'other'],
-        requrired: true,
+        required: true,
     },
     paymentMethod: {
         type: String,
@@ -40,7 +40,7 @@ const subscriptionSchema = new mongoose.Schema({
     },
     status: {
         type: String,
-        enum: ['active', 'canncelled', 'expired'],
+        enum: ['active', 'cancelled', 'expired'],
         default: 'active'
 
     },
@@ -49,9 +49,7 @@ const subscriptionSchema = new mongoose.Schema({
         required: true,
         // callback to validate inputted date
         validate: {
-            validator: (value) => {
-                value <= new Date()
-            },
+            validator: (value) => value <= new Date(),
             message: 'Start date must be in the past',
         }
     },
@@ -78,7 +76,7 @@ const subscriptionSchema = new mongoose.Schema({
 // Here’s an example of using the pre-save hook
 
 // auto calculates the renewal date if missing
-subscriptionSchema.pre('save', function(next){
+subscriptionSchema.pre('save', async function(){
     if (!this.renewalDate){
         const renewalPeriod = {
             daily: 1,
@@ -88,15 +86,14 @@ subscriptionSchema.pre('save', function(next){
         };
         // Ex: Jan 1st, Monthly, 30 days ----> Jan 31st
         this.renewalDate = new Date(this.startDate);
-        this.renewalDate.setDate(this.renewalDate.getDate() + renewalPeriods[this.frequency]);
+        this.renewalDate.setDate(this.renewalDate.getDate() + renewalPeriod[this.frequency]);
     }
 
     // Auto-update the status if renweal date has passed
-    if (this.renwealDate < new Date()){
-        this.status = 'expried';
+    if (this.renewalDate < new Date()){
+        this.status = 'expired';
     }
-
-    next(); // allow to now produce with the creation of document
+    // automatically produces with the creation of document
 });
 
 const Subscription = mongoose.model('Subscription', subscriptionSchema);
