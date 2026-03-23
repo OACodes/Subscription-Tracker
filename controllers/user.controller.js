@@ -32,3 +32,32 @@ export const getUser = async (req, res, next) => {
         next(error);
     }
 }
+
+
+export const updateUser = async (req, res, next) => {
+    try{
+        let user = await User.findById(req.params.id);
+
+        if (!user){
+            const error = new Error('User does not exist');
+            error.statusCode(404);
+            throw error;
+        }
+
+        // Note: already authorize that user is logged in
+        // Want to check that user is trying to update its own data only
+        // Compare id in the user found in database to the one in request
+        if (user._id.toString() !== req.user._id.toString()){
+            const error = new Error('User is not allowed access this user data information');
+            error.statusCode(403);
+            throw error;
+        }
+
+        user = await User.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+
+        res.status(200).json({ success: true, data: user });
+    }
+    catch(error){
+        next(error);
+    }
+}

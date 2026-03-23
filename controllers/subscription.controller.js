@@ -33,6 +33,49 @@ export const getUserSubscriptions = async (req, res, next) => {
     }
 }
 
+export const updateSubscription = async(req, res, next) => {
+    try{
+        let subscription = await Subscription.findById(req.params.id);
+
+        if (!subscription){
+            const error = new Error('Subscription does not exist');
+            error.statusCode = 404;
+            throw error;
+        }
+
+        if (subscription.user.toString() !== req.user._id.toString()){
+            const error = new Error('User cannot access or does not have such Subscription');
+            error.statusCode = 403;
+            throw error;
+        }
+
+        subscription = await Subscription.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+
+        res.status(200).json({ success: true, data: subscription });
+    }
+    catch(error){
+        next(error);
+    }
+}
+
+
+export const getSubscriptions = async (req, res, next) => {
+    try{
+        const subscriptions = await Subscription.find();
+
+        if (!subscriptions){
+            const error = new Error('No subscriptions exists for any users');
+            error.statusCode(404);
+            throw error;
+        }
+
+        res.status(200).json({ success: true, data: subscriptions });
+    }
+    catch(error){
+        next(error);
+    }
+}
+
 export const deleteSubscription = async (req, res, next) => {
     try{
         const subscription = await Subscription.findById(req.params.id);

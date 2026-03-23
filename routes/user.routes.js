@@ -1,6 +1,6 @@
 import { Router } from "express";
 import  authorize from "../middlewares/auth.middleware.js";
-import { getUsers, getUser } from "../controllers/user.controller.js";
+import { getUsers, getUser, updateUser } from "../controllers/user.controller.js";
 import errorMiddleware from "../middlewares/error.middleware.js";
 
 const userRouter = Router();
@@ -15,9 +15,7 @@ userRouter.post('/', (req, res) => {
     res.send({ title: "Create new user" });
 })
 
-userRouter.put('/:id', (req, res) => {
-    res.send({ title: "Update user" });
-})
+userRouter.put('/:id', authorize, updateUser);
 
 userRouter.delete('/id', (req, res) => {
     res.send({ title: "Delete user" });
