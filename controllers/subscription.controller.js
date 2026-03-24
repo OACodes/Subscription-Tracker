@@ -100,3 +100,27 @@ export const deleteSubscription = async (req, res, next) => {
         next(error);
     }
 }
+
+export const getSubscriptionDetails = async(req, res, next) => {
+    try{
+        const subscriptionDetails = await Subscription.findById(req.params.id).select('-name');
+
+        if (!subscriptionDetails){
+            const error = new Error('Subscription does not exist');
+            error.statusCode = 404;
+            throw error;
+        }
+
+        if (subscriptionDetails.user.id.toString() !== req.user._id.toString()){
+            const error = new Error('You are not the owner of this subscription');
+            error.statusCode = 403;
+            throw error;
+        }
+
+
+        res.status(200).json({ success: true, data: subscriptionDetails });
+
+    }catch(error){
+        next(error);
+    }
+}
